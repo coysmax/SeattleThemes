@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Seattle Thematic Maps</title>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="https://api.mapbox.com/mapbox-gl-js/v2.8.1/mapbox-gl.css" rel="stylesheet">
+
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Open Sans', sans-serif;
+        }
+
+        #map {
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            width: 100%;
+        }
+
+        /* Map title */
+        #title {
+            position: absolute;
+            z-index: 2;
+            top: 10px;
+            left: 10px;
+            background: rgba(255, 255, 255, 0.95);
+            padding: 15px;
+            border-radius: 3px;
+            border: 1px solid rgba(0, 0, 0, 0.4);
+            max-width: 300px;
+        }
+
+        #title h1 {
+            margin: 0 0 5px 0;
+            font-size: 18px;
+            color: #333;
+        }
+
+        #title p {
+            margin: 0;
+            font-size: 12px;
+            color: #666;
+            line-height: 1.4;
+        }
+
+        /* the style of the layer control menu */
+        #menu {
+            background: rgba(255, 255, 255, 0.95);
+            position: absolute;
+            z-index: 1;
+            top: 10px;
+            right: 10px;
+            border-radius: 3px;
+            border: 1px solid rgba(0, 0, 0, 0.4);
+            font-family: 'Open Sans', sans-serif;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+        }
+
+        #menu-title {
+            padding: 10px;
+            font-weight: bold;
+            font-size: 13px;
+            color: #404040;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.25);
+            text-align: center;
+        }
+
+        /* each layer on the menu */
+        #menu a {
+            font-size: 13px;
+            color: #404040;
+            display: block;
+            margin: 0;
+            padding: 0;
+            padding: 10px;
+            text-decoration: none;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.25);
+            text-align: center;
+            transition: all 0.2s ease;
+        }
+
+        /* the last item of the layer items will not include a seperator */
+        #menu a:last-child {
+            border: none;
+        }
+
+        /* change color and background color while a pointer is on an hybrid link. */
+        #menu a:hover {
+            background-color: #f8f8f8;
+            color: #404040;
+        }
+
+        #menu a.active {
+            background-color: #3887be;
+            color: #ffffff;
+            font-weight: bold;
+        }
+
+        #menu a.active:hover {
+            background: #3074a4;
+        }
+
+        /* Attribution */
+        .mapboxgl-ctrl-attrib {
+            font-size: 11px;
+        }
+    </style>
+    <script src="https://api.mapbox.com/mapbox-gl-js/v2.8.1/mapbox-gl.js"></script>
+</head>
+
+<body>
+    <div id="title">
+        <h1>Seattle Thematic Maps</h1>
+        <p>Exploring geographic phenomena in Seattle, WA</p>
+    </div>
+    <div id="menu">
+        <div id="menu-title">Map Layers</div>
+    </div>
+    <div id='map'></div>
+    <script src="https://api.mapbox.com/mapbox-gl-js/v2.8.1/mapbox-gl.js"></script>
+    <script type="text/javascript">
+        mapboxgl.accessToken =
+            'pk.eyJ1IjoiY295c21heCIsImEiOiJjbWhjeGVxbWQxZjV3MmpwcjlsNGNoc2pkIn0.lN8fMUCO0-cVKDiQW_G7tg';
+        let map = new mapboxgl.Map({
+            container: 'map', // container ID
+            style: 'mapbox://styles/mapbox/dark-v10',
+            zoom: 12, // starting zoom
+            center: [-122.2559435, 47.6002614] // starting center
+        });
+
+        // Add zoom controls
+        map.addControl(new mapboxgl.NavigationControl(), 'top-left');
+
+        map.on('load', () => {
+
+            // UW Themed Tiles
+            map.addSource('uw-tiles', {
+                'type': 'raster',
+                'tiles': [
+                    'assets/uw/{z}/{x}/{y}.png'
+                ],
+                'tileSize': 256,
+                'attribution': 'Map tiles by Custom Design'
+            });
+
+            // UW Theme Tiles
+            map.addSource('uw-theme-tiles', {
+                'type': 'raster',
+                'tiles': [
+                    'assets/uw-theme/{z}/{x}/{y}.png'
+                ],
+                'tileSize': 256,
+                'attribution': 'Map tiles by Custom Design'
+            });
+
+            // LGBTQ Tiles
+            map.addSource('lgbtq-tiles', {
+                'type': 'raster',
+                'tiles': [
+                    'assets/lgbtq/{z}/{x}/{y}.png'
+                ],
+                'tileSize': 256,
+                'attribution': 'Map tiles by Custom Design'
+            });
+
+            // Transit Tiles
+            map.addSource('transit-tiles', {
+                'type': 'raster',
+                'tiles': [
+                    'assets/transit/{z}/{x}/{y}.png'
+                ],
+                'tileSize': 256,
+                'attribution': 'Map tiles by Custom Design'
+            });
+
+            // Add layers
+            map.addLayer({
+                'id': 'uw',
+                'type': 'raster',
+                'layout': {
+                    'visibility': 'none'
+                },
+                'source': 'uw-tiles'
+            });
+
+            map.addLayer({
+                'id': 'uw-theme',
+                'type': 'raster',
+                'layout': {
+                    'visibility': 'none'
+                },
+                'source': 'uw-theme-tiles'
+            });
+
+            map.addLayer({
+                'id': 'lgbtq',
+                'type': 'raster',
+                'layout': {
+                    'visibility': 'none'
+                },
+                'source': 'lgbtq-tiles'
+            });
+
+            map.addLayer({
+                'id': 'transit',
+                'type': 'raster',
+                'layout': {
+                    'visibility': 'none'
+                },
+                'source': 'transit-tiles'
+            });
+
+        });
+
+        // After the last frame rendered before the map enters an "idle" state.
+        map.on('idle', () => {
+            // If these layers were not added to the map, abort
+            if (!map.getLayer('uw') || !map.getLayer('uw-theme') || !map.getLayer('lgbtq') || !map.getLayer('transit')) {
+                return;
+            }
+
+            // Enumerate ids of the layers.
+            const toggleableLayerIds = ['uw', 'uw-theme', 'lgbtq', 'transit'];
+
+            // Set up the corresponding toggle button for each layer.
+            for (const id of toggleableLayerIds) {
+                // Skip layers that already have a button set up.
+                if (document.getElementById(id)) {
+                    continue;
+                }
+
+                // Create a link.
+                const link = document.createElement('a');
+                link.id = id;
+                link.href = '#';
+                link.textContent = id.charAt(0).toUpperCase() + id.slice(1).replace('-', ' ');
+                link.className = 'inactive';
+
+                // Show or hide layer when the toggle is clicked.
+                link.onclick = function (e) {
+                    const clickedLayer = this.id;
+                    e.preventDefault();
+                    e.stopPropagation();
+
+                    const visibility = map.getLayoutProperty(
+                        clickedLayer,
+                        'visibility'
+                    );
+
+                    // Toggle layer visibility by changing the layout object's visibility property.
+                    if (visibility === 'visible') {
+                        map.setLayoutProperty(clickedLayer, 'visibility', 'none');
+                        this.className = '';
+                    } else {
+                        this.className = 'active';
+                        map.setLayoutProperty(
+                            clickedLayer,
+                            'visibility',
+                            'visible'
+                        );
+                    }
+                };
+
+                // in the menu place holder, insert the layer links.
+                const layers = document.getElementById('menu');
+                layers.appendChild(link);
+            }
+        });
+    </script>
+</body>
+
+</html>
